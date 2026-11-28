@@ -24,7 +24,13 @@ const TARGETS = [
 function json(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET,POST,OPTIONS",
+      "access-control-allow-headers": "content-type",
+    },
   });
 }
 
@@ -49,6 +55,8 @@ export default {
   async fetch(req) {
     const url = new URL(req.url);
     const p = url.pathname;
+
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "content-type" } });
 
     if (p === "/health") return json({ ok: true, time: new Date().toISOString() });
 
